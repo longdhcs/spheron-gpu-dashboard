@@ -455,76 +455,58 @@
         }
 
         function renderDashboard(gpus) {
-            const providers = new Set();
-            const regions = new Set();
-            let lowestPrice = Infinity;
+    const providers = new Set();
+    let lowestPrice = Infinity;
 
-            gpus.forEach(gpu => {
-                if (gpu.lowestPrice && gpu.lowestPrice < lowestPrice) {
-                    lowestPrice = gpu.lowestPrice;
-                }
-                if (gpu.providers) {
-                    gpu.providers.forEach(p => providers.add(p));
-                }
-                if (gpu.offers) {
-                    gpu.offers.forEach(o => {
-                        if (o.cluster) regions.add(o.cluster);
-                    });
-                }
-            });
-
-            // Update stats
-            document.getElementById('totalGPUs').textContent = gpus.length;
-            document.getElementById('totalProviders').textContent = providers.size;
-            document.getElementById('totalRegions').textContent = regions.size;
-            document.getElementById('lowestPrice').textContent = lowestPrice === Infinity ? 'N/A' : `$${lowestPrice.toFixed(2)}`;
-            document.getElementById('lastUpdate').textContent = `Live • ${new Date().toLocaleTimeString()}`;
-
-            // Render GPU list
-            const gpuList = document.getElementById('gpuList');
-            gpuList.innerHTML = gpus.map(gpu => `
-                <div class="gpu-item">
-                    <div class="gpu-name">${gpu.gpuType}</div>
-                    <div class="gpu-specs">
-                        <span class="spec">💾 ${gpu.memory}GB RAM</span>
-                        <span class="spec">⚡ ${gpu.vcpus} vCPU</span>
-                        <span class="spec">📦 ${gpu.storage}GB</span>
-                        <span class="spec">🎮 ${gpu.gpuCount}x GPUs</span>
-                    </div>
-                    <div class="price-info">
-                        <div>
-                            <span style="color: var(--gray-400); margin-right: 1rem;">
-                                💰 $${gpu.lowestPrice?.toFixed(3) || '0.000'} - $${gpu.highestPrice?.toFixed(3) || '0.000'}/hr
-                            </span>
-                            <span style="color: var(--gray-400);">
-                                Average: $${gpu.averagePrice?.toFixed(3) || '0.000'}/hr
-                            </span>
-                        </div>
-                        <span class="availability">📦 ${gpu.totalAvailable} available</span>
-                    </div>
-                </div>
-            `).join('');
-
-            // Render providers
-            const providerGrid = document.getElementById('providerGrid');
-            providerGrid.innerHTML = `
-                <div class="provider-grid">
-                    ${Array.from(providers).map(p => `
-                        <div class="provider-chip">
-                            🏢 ${p.replace(/-/g, ' ').toUpperCase()}
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-
-            // Render regions
-            const regionsGrid = document.getElementById('regionsGrid');
-            regionsGrid.innerHTML = `
-                <div class="region-tags">
-                    ${Array.from(regions).map(r => `<span class="region-tag">🌍 ${r}</span>`).join('')}
-                </div>
-            `;
+    gpus.forEach(gpu => {
+        if (gpu.lowestPrice && gpu.lowestPrice < lowestPrice) {
+            lowestPrice = gpu.lowestPrice;
         }
+        if (gpu.providers) {
+            gpu.providers.forEach(p => providers.add(p));
+        }
+    });
+
+    document.getElementById('totalGPUs').textContent = gpus.length;
+    document.getElementById('totalProviders').textContent = providers.size;
+    document.getElementById('totalRegions').textContent = providers.size;
+    document.getElementById('lowestPrice').textContent = lowestPrice === Infinity ? 'N/A' : `$${lowestPrice.toFixed(2)}`;
+    document.getElementById('lastUpdate').textContent = `Live • ${new Date().toLocaleTimeString()}`;
+
+    const gpuList = document.getElementById('gpuList');
+    gpuList.innerHTML = gpus.map(gpu => {
+        const mainOffer = gpu.offers && gpu.offers.length > 0 ? gpu.offers[0] : {};
+        return `
+        <div class="gpu-item">
+            <div class="gpu-name">${gpu.displayName || gpu.gpuType}</div>
+            <div class="gpu-specs">
+                <span class="spec">💾 ${mainOffer.memory || '?'}GB RAM</span>
+                <span class="spec">⚡ ${mainOffer.vcpus || '?'} vCPU</span>
+                <span class="spec">📦 ${mainOffer.storage || '?'}GB</span>
+                <span class="spec">🎮 ${mainOffer.gpuCount || '?'}x GPUs</span>
+            </div>
+            <div class="price-info">
+                <div>
+                    <span style="color: var(--gray-400); margin-right: 1rem;">
+                        💰 $${gpu.lowestPrice?.toFixed(3) || '0.000'} - $${gpu.highestPrice?.toFixed(3) || '0.000'}/hr
+                    </span>
+                </div>
+                <span class="availability">📦 ${gpu.totalAvailable} available</span>
+            </div>
+        </div>
+    `}).join('');
+
+    const providerGrid = document.getElementById('providerGrid');
+    providerGrid.innerHTML = `
+        <div class="provider-grid">
+            ${Array.from(providers).map(p => `
+                <div class="provider-chip">
+                    🏢 ${p.replace(/-/g, ' ').toUpperCase()}
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
 
         // Load on page load
         window.addEventListener('DOMContentLoaded', loadDashboard);
