@@ -1,0 +1,21 @@
+{
+  "name": "spheron-gpu-dashboard",
+  "version": "1.0.0",
+  "description": "Real-time Spheron GPU marketplace dashboard",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo 'No build needed'"
+  },
+  "keywords": ["gpu", "marketplace", "spheron"],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": "18.x"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}

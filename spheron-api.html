@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spheron API Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #6366f1;
+            --gray-900: #0f172a;
+            --gray-800: #1e293b;
+            --gray-700: #334155;
+            --gray-600: #475569;
+            --gray-500: #64748b;
+            --gray-400: #94a3b8;
+            --gray-300: #cbd5e1;
+            --gray-200: #e2e8f0;
+            --gray-100: #f1f5f9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, var(--gray-900) 0%, #1a2332 100%);
+            color: var(--gray-300);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--gray-700);
+            padding: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--gray-400);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        section {
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .intro-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--gray-700);
+            border-radius: 8px;
+            padding: 1.5rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .intro-card h3 {
+            color: var(--primary-light);
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .intro-card code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            display: block;
+            margin: 1rem 0;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+
+        .intro-card p {
+            color: var(--gray-400);
+            font-size: 0.95rem;
+        }
+
+        .endpoints-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .endpoint-group {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--gray-700);
+            border-radius: 8px;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .endpoint-group-header {
+            padding: 1.25rem;
+            background: rgba(79, 70, 229, 0.1);
+            border-bottom: 1px solid var(--gray-700);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .endpoint-group-header:hover {
+            background: rgba(79, 70, 229, 0.15);
+        }
+
+        .group-title-wrapper {
+            flex: 1;
+        }
+
+        .group-title {
+            font-size: 1.1rem;
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .route-count {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .group-description {
+            font-size: 0.9rem;
+            color: var(--gray-400);
+            margin-top: 0.5rem;
+        }
+
+        .expand-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-light);
+            font-size: 1.25rem;
+            transition: transform 0.3s;
+        }
+
+        .endpoint-group.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .endpoint-list {
+            display: none;
+            padding: 0;
+            border-top: 1px solid var(--gray-700);
+        }
+
+        .endpoint-group.expanded .endpoint-list {
+            display: block;
+        }
+
+        .endpoint {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--gray-700);
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .endpoint:last-child {
+            border-bottom: none;
+        }
+
+        .endpoint-method {
+            font-weight: 700;
+            font-family: 'Monaco', 'Courier New', monospace;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            min-width: 65px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .method-get {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .method-post {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .method-patch {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .method-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .endpoint-details {
+            flex: 1;
+        }
+
+        .endpoint-path {
+            font-family: 'Monaco', 'Courier New', monospace;
+            color: var(--primary-light);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            word-break: break-all;
+        }
+
+        .endpoint-description {
+            color: var(--gray-400);
+            font-size: 0.9rem;
+        }
+
+        .conventions-section {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--gray-700);
+            border-radius: 8px;
+            padding: 2rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .conventions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .convention-box h4 {
+            color: var(--primary-light);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .convention-box ul {
+            list-style: none;
+        }
+
+        .convention-box li {
+            color: var(--gray-400);
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .convention-box li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+        }
+
+        footer {
+            background: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid var(--gray-700);
+            padding: 2rem;
+            text-align: center;
+            color: var(--gray-500);
+            margin-top: 4rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--gray-700);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+
+        .stat-label {
+            color: var(--gray-400);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .search-box {
+            margin-bottom: 2rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--gray-600);
+            border-radius: 6px;
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .search-box input::placeholder {
+            color: var(--gray-500);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            main {
+                padding: 1.5rem 1rem;
+            }
+
+            .endpoint {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .endpoint-method {
+                min-width: auto;
+            }
+
+            .conventions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .intro-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">Spheron</div>
+            <h1>API Documentation</h1>
+            <p class="subtitle">Programmatic access to GPU instances, volumes, SSH keys, and Kubernetes clusters. Every route is REST, JSON in and JSON out.</p>
+        </div>
+    </header>
+
+    <main>
+        <!-- Stats Section -->
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number">23</div>
+                <div class="stat-label">API Endpoints</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">6</div>
+                <div class="stat-label">Resource Categories</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">REST</div>
+                <div class="stat-label">Architecture</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">JSON</div>
+                <div class="stat-label">Format</div>
+            </div>
+        </div>
+
+        <!-- Connection Section -->
+        <section>
+            <div class="section-title">
+                <span class="section-badge">01</span>
+                Connection
+            </div>
+
+            <div class="intro-grid">
+                <div class="intro-card">
+                    <h3>Base URL</h3>
+                    <p>Prefix every request with this origin.</p>
+                    <code>https://app.spheron.ai</code>
+                </div>
+
+                <div class="intro-card">
+                    <h3>Authentication</h3>
+                    <p>Send your bearer token in the Authorization header.</p>
+                    <code>Authorization: Bearer YOUR_API_KEY</code>
+                </div>
+
+                <div class="intro-card">
+                    <h3>Quick Test</h3>
+                    <p>One curl, no auth. Hits the public providers endpoint to verify connectivity.</p>
+                    <code>curl https://app.spheron.ai/api/providers</code>
+                </div>
+            </div>
+        </section>
+
+        <!-- Endpoints Section -->
+        <section>
+            <div class="section-title">
+                <span class="section-badge">02</span>
+                Endpoints
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by path, method, or category...">
+            </div>
+
+            <div class="endpoints-grid" id="endpointsContainer">
+                <!-- Providers -->
+                <div class="endpoint-group" data-category="providers">
+                    <div class="endpoint-group-header">
+                        <div class="group-title-wrapper">
+                            <div class="group-title">
+                                Providers
+                                <span class="route-count">01</span>
+                            </div>
+                            <div class="group-description">Discover the GPU providers configured on this server.</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="endpoint-list">
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/providers</div>
+                                <div class="endpoint-description">List configured GPU providers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GPU Offers -->
+                <div class="endpoint-group" data-category="gpu-offers">
+                    <div class="endpoint-group-header">
+                        <div class="group-title-wrapper">
+                            <div class="group-title">
+                                GPU Offers
+                                <span class="route-count">01</span>
+                            </div>
+                            <div class="group-description">Browse live GPU offers with optional discount metadata.</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="endpoint-list">
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/gpu-offers</div>
+                                <div class="endpoint-description">Browse available GPU offers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deployments -->
+                <div class="endpoint-group" data-category="deployments">
+                    <div class="endpoint-group-header">
+                        <div class="group-title-wrapper">
+                            <div class="group-title">
+                                Deployments
+                                <span class="route-count">05</span>
+                            </div>
+                            <div class="group-description">Launch, list, inspect, and terminate GPU instances.</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="endpoint-list">
+                        <div class="endpoint">
+                            <div class="endpoint-method method-post">POST</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/deployments</div>
+                                <div class="endpoint-description">Launch a new GPU instance</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/deployments</div>
+                                <div class="endpoint-description">List your deployments</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/deployments/{deploymentId}</div>
+                                <div class="endpoint-description">Get deployment details</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-delete">DELETE</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/deployments/{deploymentId}</div>
+                                <div class="endpoint-description">Terminate a deployment</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/deployments/{deploymentId}/can-terminate</div>
+                                <div class="endpoint-description">Check termination eligibility</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Volumes -->
+                <div class="endpoint-group" data-category="volumes">
+                    <div class="endpoint-group-header">
+                        <div class="group-title-wrapper">
+                            <div class="group-title">
+                                Volumes
+                                <span class="route-count">09</span>
+                            </div>
+                            <div class="group-description">Manage persistent storage across all supported providers.</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="endpoint-list">
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/volumes</div>
+                                <div class="endpoint-description">List storage volumes</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-post">POST</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/volumes</div>
+                                <div class="endpoint-description">Create a storage volume</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/volumes/{volumeId}</div>
+                                <div class="endpoint-description">Get volume details</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-patch">PATCH</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/volumes/{volumeId}</div>
+                                <div class="endpoint-description">Rename or resize a volume</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-delete">DELETE</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/volumes/{volumeId}</div>
+                                <div class="endpoint-description">Delete a volume</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-post">POST</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/volumes/{volumeId}/attach</div>
+                                <div class="endpoint-description">Attach volume to deployment</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-post">POST</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/volumes/{volumeId}/detach</div>
+                                <div class="endpoint-description">Detach volume from deployment</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/volumes/regions</div>
+                                <div class="endpoint-description">List storage regions and tiers</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/volumes/pricing</div>
+                                <div class="endpoint-description">Get storage pricing</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SSH Keys -->
+                <div class="endpoint-group" data-category="ssh-keys">
+                    <div class="endpoint-group-header">
+                        <div class="group-title-wrapper">
+                            <div class="group-title">
+                                SSH Keys
+                                <span class="route-count">04</span>
+                            </div>
+                            <div class="group-description">Add, retrieve, and revoke SSH keys for instance access.</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="endpoint-list">
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/ssh-keys</div>
+                                <div class="endpoint-description">List your SSH keys</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-post">POST</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/ssh-keys</div>
+                                <div class="endpoint-description">Add an SSH key</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/ssh-keys/{id}</div>
+                                <div class="endpoint-description">Get an SSH key</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-delete">DELETE</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/ssh-keys/{id}</div>
+                                <div class="endpoint-description">Delete an SSH key</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kubernetes -->
+                <div class="endpoint-group" data-category="kubernetes">
+                    <div class="endpoint-group-header">
+                        <div class="group-title-wrapper">
+                            <div class="group-title">
+                                Kubernetes
+                                <span class="route-count">02</span>
+                            </div>
+                            <div class="group-description">Inspect Kubernetes cluster versions and live cluster health.</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="endpoint-list">
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/kubernetes/versions</div>
+                                <div class="endpoint-description">List Kubernetes versions</div>
+                            </div>
+                        </div>
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/kubernetes/{clusterId}/health</div>
+                                <div class="endpoint-description">Get cluster health</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account -->
+                <div class="endpoint-group" data-category="account">
+                    <div class="endpoint-group-header">
+                        <div class="group-title-wrapper">
+                            <div class="group-title">
+                                Account
+                                <span class="route-count">01</span>
+                            </div>
+                            <div class="group-description">Read account state — balances, teams, and usage.</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="endpoint-list">
+                        <div class="endpoint">
+                            <div class="endpoint-method method-get">GET</div>
+                            <div class="endpoint-details">
+                                <div class="endpoint-path">/api/balance</div>
+                                <div class="endpoint-description">Get account balance</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conventions Section -->
+        <section>
+            <div class="section-title">
+                <span class="section-badge">03</span>
+                Conventions
+            </div>
+
+            <div class="conventions-section">
+                <div class="conventions-grid">
+                    <div class="convention-box">
+                        <h4>Best Practices</h4>
+                        <ul>
+                            <li>Build for production</li>
+                            <li>Use API keys for server-side integrations</li>
+                            <li>Never expose keys in client-side code</li>
+                            <li>Use HTTPS for every production request</li>
+                            <li>Handle rate limits and network errors gracefully</li>
+                            <li>Renew keys before they expire</li>
+                            <li>Paginate when querying large collections</li>
+                        </ul>
+                    </div>
+
+                    <div class="convention-box">
+                        <h4>Rate Limits</h4>
+                        <ul>
+                            <li>100 requests per 15 minutes per IP</li>
+                            <li>Stricter limits on authentication endpoints</li>
+                            <li>Rate-limit headers ship with every response</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Spheron API Documentation. Built with REST and JSON.</p>
+    </footer>
+
+    <script>
+        // Expandable groups
+        document.querySelectorAll('.endpoint-group-header').forEach(header => {
+            header.addEventListener('click', () => {
+                header.closest('.endpoint-group').classList.toggle('expanded');
+            });
+        });
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const endpointGroups = document.querySelectorAll('.endpoint-group');
+
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+
+            endpointGroups.forEach(group => {
+                const groupTitle = group.querySelector('.group-title').textContent.toLowerCase();
+                const groupDescription = group.querySelector('.group-description').textContent.toLowerCase();
+                const endpoints = group.querySelectorAll('.endpoint');
+
+                let hasMatch = false;
+                endpoints.forEach(endpoint => {
+                    const path = endpoint.querySelector('.endpoint-path').textContent.toLowerCase();
+                    const description = endpoint.querySelector('.endpoint-description').textContent.toLowerCase();
+                    const method = endpoint.querySelector('.endpoint-method').textContent.toLowerCase();
+
+                    const matches = path.includes(searchTerm) || 
+                                   description.includes(searchTerm) || 
+                                   method.includes(searchTerm);
+
+                    if (matches) {
+                        endpoint.classList.remove('hidden');
+                        hasMatch = true;
+                    } else {
+                        endpoint.classList.add('hidden');
+                    }
+                });
+
+                // Show group if title/description matches or has matching endpoints
+                if (groupTitle.includes(searchTerm) || groupDescription.includes(searchTerm) || hasMatch) {
+                    group.classList.remove('hidden');
+                    if (searchTerm) {
+                        group.classList.add('expanded');
+                    }
+                } else {
+                    group.classList.add('hidden');
+                }
+            });
+        });
+
+        // Expand all groups by default
+        document.querySelectorAll('.endpoint-group').forEach(group => {
+            group.classList.add('expanded');
+        });
+    </script>
+</body>
+</html>
